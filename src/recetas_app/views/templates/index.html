@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block titulo %}Recetas{% endblock %}
+{% block contenido %}
+
+<div class="card">
+  <form class="busqueda-form" method="get" action="/">
+    <div>
+      <label for="nombre">Nombre</label>
+      <input type="text" id="nombre" name="nombre" value="{{ filtros.nombre or '' }}" placeholder="p. ej. lentejas">
+    </div>
+    <div>
+      <label for="categoria_id">Categoría</label>
+      <select id="categoria_id" name="categoria_id">
+        <option value="">Todas</option>
+        {% for c in categorias %}
+          <option value="{{ c.id }}" {% if filtros.categoria_id == c.id %}selected{% endif %}>{{ c.nombre }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="ingrediente">Ingrediente</label>
+      <input type="text" id="ingrediente" name="ingrediente" value="{{ filtros.ingrediente or '' }}" placeholder="p. ej. tomate">
+    </div>
+    <button class="btn" type="submit">Buscar</button>
+  </form>
+</div>
+
+{% if recetas %}
+<div class="receta-grid">
+  {% for r in recetas %}
+  <a class="receta-card card" href="/recetas/{{ r.id }}">
+    <h3>{{ r.nombre }}</h3>
+    <div class="receta-meta">⏱ {{ r.tiempo_preparacion_min }} min · 🍽 {{ r.porciones }} porciones</div>
+    {% if r.categoria_nombre %}<span class="badge">{{ r.categoria_nombre }}</span>{% endif %}
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+  <p class="vacio">No hay recetas que coincidan con la búsqueda. ¡<a href="/recetas/nuevo">Crea la primera</a>!</p>
+{% endif %}
+
+{% endblock %}

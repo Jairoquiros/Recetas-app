@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block titulo %}Categorías{% endblock %}
+{% block contenido %}
+
+<div class="card">
+  <h2>Categorías</h2>
+  {% if categorias %}
+    <ul>
+      {% for c in categorias %}
+        <li><a href="/?categoria_id={{ c.id }}">{{ c.nombre }}</a></li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="vacio">Todavía no hay categorías. Créalas aquí o al guardar una receta.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h3>Nueva categoría</h3>
+  <form method="post" action="/categorias" style="display:flex; gap:0.5rem; align-items:end;">
+    <div style="flex:1;">
+      <label for="nombre">Nombre</label>
+      <input type="text" id="nombre" name="nombre" required>
+    </div>
+    <button class="btn" type="submit">Crear</button>
+  </form>
+</div>
+
+{% endblock %}

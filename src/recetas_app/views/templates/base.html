@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block titulo %}Recetas App{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a href="/"><h1>🍲 Recetas App</h1></a>
+    <nav>
+      <a href="/">Recetas</a>
+      <a href="/recetas/nuevo">+ Nueva receta</a>
+      <a href="/categorias">Categorías</a>
+    </nav>
+  </header>
+  <main>
+    {% if mensaje %}
+      <div class="mensaje {{ tipo_mensaje or 'exito' }}">{{ mensaje }}</div>
+    {% endif %}
+    {% block contenido %}{% endblock %}
+  </main>
+  <footer>Recetas App · MVC + FastAPI + SQLite · gestionado con uv</footer>
+</body>
+</html>

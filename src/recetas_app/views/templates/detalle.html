@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block titulo %}{{ receta.nombre }}{% endblock %}
+{% block contenido %}
+
+<div class="card">
+  <h2>{{ receta.nombre }}</h2>
+  <div class="receta-meta">
+    ⏱ {{ receta.tiempo_preparacion_min }} min ·
+    🍽 {{ porciones_actuales }} porciones
+    {% if receta.categoria_nombre %} · <span class="badge">{{ receta.categoria_nombre }}</span>{% endif %}
+  </div>
+  {% if receta.descripcion %}<p>{{ receta.descripcion }}</p>{% endif %}
+
+  <form method="get" action="/recetas/{{ receta.id }}" style="margin-top: 1rem; display:flex; gap:0.5rem; align-items:end;">
+    <div>
+      <label for="porciones">Escalar a nº de porciones</label>
+      <input type="number" min="1" id="porciones" name="porciones" value="{{ porciones_actuales }}">
+    </div>
+    <button class="btn secundario" type="submit">Recalcular</button>
+  </form>
+</div>
+
+<div class="card">
+  <h3>Ingredientes</h3>
+  {% if ingredientes %}
+  <table class="ingredientes">
+    {% for ing in ingredientes %}
+    <tr>
+      <td>{{ ing.nombre }}</td>
+      <td>{{ ing.cantidad }} {{ ing.unidad }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="vacio">Sin ingredientes registrados.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h3>Preparación</h3>
+  {% if receta.pasos %}
+  <ol class="pasos">
+    {% for p in receta.pasos %}
+    <li>{{ p.instruccion }}</li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <p class="vacio">Sin pasos registrados.</p>
+  {% endif %}
+</div>
+
+<div class="acciones">
+  <a class="btn secundario" href="/recetas/{{ receta.id }}/editar">Editar</a>
+  <form method="post" action="/recetas/{{ receta.id }}/eliminar" onsubmit="return confirm('¿Eliminar esta receta? Esta acción no se puede deshacer.');">
+    <button class="btn peligro" type="submit">Eliminar</button>
+  </form>
+  <a class="btn secundario" href="/">Volver al listado</a>
+</div>
+
+{% endblock %}

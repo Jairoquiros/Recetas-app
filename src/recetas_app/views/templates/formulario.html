@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block titulo %}{{ 'Editar receta' if receta else 'Nueva receta' }}{% endblock %}
+{% block contenido %}
+
+<div class="card">
+  <h2>{{ 'Editar receta' if receta else 'Nueva receta' }}</h2>
+  <form method="post" action="{{ accion }}" class="form-grid">
+
+    <div>
+      <label for="nombre">Nombre de la receta</label>
+      <input type="text" id="nombre" name="nombre" required value="{{ receta.nombre if receta else '' }}">
+    </div>
+
+    <div>
+      <label for="categoria">Categoría</label>
+      <input type="text" id="categoria" name="categoria" list="lista-categorias"
+             placeholder="Escribe una nueva o elige existente"
+             value="{{ receta.categoria_nombre if receta else '' }}">
+      <datalist id="lista-categorias">
+        {% for c in categorias %}<option value="{{ c.nombre }}">{% endfor %}
+      </datalist>
+    </div>
+
+    <div style="display:flex; gap:1rem;">
+      <div style="flex:1;">
+        <label for="tiempo_preparacion_min">Tiempo de preparación (min)</label>
+        <input type="number" min="0" id="tiempo_preparacion_min" name="tiempo_preparacion_min"
+               value="{{ receta.tiempo_preparacion_min if receta else 30 }}">
+      </div>
+      <div style="flex:1;">
+        <label for="porciones">Porciones</label>
+        <input type="number" min="1" id="porciones" name="porciones"
+               value="{{ receta.porciones if receta else 4 }}">
+      </div>
+    </div>
+
+    <div>
+      <label for="descripcion">Descripción (opcional)</label>
+      <textarea id="descripcion" name="descripcion">{{ receta.descripcion if receta else '' }}</textarea>
+    </div>
+
+    <div>
+      <label>Ingredientes</label>
+      <div id="contenedor-ingredientes">
+        {% if receta and receta.ingredientes %}
+          {% for ing in receta.ingredientes %}
+          <div class="fila-dinamica">
+            <input type="text" name="ingrediente_nombre" placeholder="Ingrediente" value="{{ ing.nombre }}">
+            <input type="number" step="any" min="0" name="ingrediente_cantidad" placeholder="Cantidad" value="{{ ing.cantidad }}">
+            <input type="text" name="ingrediente_unidad" placeholder="Unidad" value="{{ ing.unidad }}">
+            <button type="button" class="btn pequeno peligro" onclick="this.parentElement.remove()">✕</button>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="fila-dinamica">
+            <input type="text" name="ingrediente_nombre" placeholder="Ingrediente">
+            <input type="number" step="any" min="0" name="ingrediente_cantidad" placeholder="Cantidad">
+            <input type="text" name="ingrediente_unidad" placeholder="Unidad">
+            <button type="button" class="btn pequeno peligro" onclick="this.parentElement.remove()">✕</button>
+          </div>
+        {% endif %}
+      </div>
+      <button type="button" class="btn secundario pequeno" onclick="agregarIngrediente()">+ Añadir ingrediente</button>
+    </div>
+
+    <div>
+      <label>Pasos de preparación</label>
+      <div id="contenedor-pasos">
+        {% if receta and receta.pasos %}
+          {% for p in receta.pasos %}
+          <div class="fila-dinamica paso">
+            <textarea name="paso_instruccion" placeholder="Describe el paso">{{ p.instruccion }}</textarea>
+            <button type="button" class="btn pequeno peligro" onclick="this.parentElement.remove()">✕</button>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="fila-dinamica paso">
+            <textarea name="paso_instruccion" placeholder="Describe el paso"></textarea>
+            <button type="button" class="btn pequeno peligro" onclick="this.parentElement.remove()">✕</button>
+          </div>
+        {% endif %}
+      </div>
+      <button type="button" class="btn secundario pequeno" onclick="agregarPaso()">+ Añadir paso</button>
+    </div>
+
+    <div class="acciones">
+      <button class="btn" type="submit">Guardar receta</button>
+      <a class="btn secundario" href="{{ '/recetas/' ~ receta.id if receta else '/' }}">Cancelar</a>
+    </div>
+  </form>
+</div>
+
+<script>
+  function agregarIngrediente() {
+    const cont = document.getElementById('contenedor-ingredientes');
+    const fila = document.createElement('div');
+    fila.className = 'fila-dinamica';
+    fila.innerHTML = `
+      <input type="text" name="ingrediente_nombre" placeholder="Ingrediente">
+      <input type="number" step="any" min="0" name="ingrediente_cantidad" placeholder="Cantidad">
+      <input type="text" name="ingrediente_unidad" placeholder="Unidad">
+      <button type="button" class="btn pequeno peligro" onclick="this.parentElement.remove()">✕</button>`;
+    cont.appendChild(fila);
+  }
+  function agregarPaso() {
+    const cont = document.getElementById('contenedor-pasos');
+    const fila = document.createElement('div');
+    fila.className = 'fila-dinamica paso';
+    fila.innerHTML = `
+      <textarea name="paso_instruccion" placeholder="Describe el paso"></textarea>
+      <button type="button" class="btn pequeno peligro" onclick="this.parentElement.remove()">✕</button>`;
+    cont.appendChild(fila);
+  }
+</script>
+
+{% endblock %}
